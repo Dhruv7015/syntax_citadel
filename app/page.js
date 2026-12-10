@@ -2,6 +2,10 @@
 import React from 'react'
 import { useState, useEffect} from 'react'
 import {useRouter} from 'next/navigation'
+import { useAuth } from '@/app/context/AuthContext'
+import MainMenu from '@/app/mainmenu/page'
+import WorldBackground from '@/components/WorldBackground'
+
 
 
 
@@ -9,6 +13,7 @@ import {useRouter} from 'next/navigation'
     const [progress, setProgress] = useState(0)
     const [loadingText, setLoadingText] = useState('Booting Source Core Kernel....')
     const router = useRouter()
+    const { user, loading: authLoading } = useAuth()
 
     useEffect(() => {
       const interval = setInterval(() => {
@@ -34,18 +39,19 @@ import {useRouter} from 'next/navigation'
   }, [progress]);
 
   useEffect(() => {
-    if (progress === 100) {
+    if (progress === 100 && !authLoading) {
       const timeout = setTimeout(() => {
         router.push('/mainmenu');
       }, 1000);
       return ()=> clearTimeout(timeout);
       }
-  }, [progress, router]);
+  }, [progress, authLoading, user, router]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-slate-950 via-violet-950 to-neutral-950 font-mono text-white p-4 ">
+    <main className="relative overflow-hidden flex min-h-screen flex-col items-center justify-center bg-linear-to-br from-slate-950 via-violet-950 to-neutral-950 font-mono text-white p-4 ">
+      <WorldBackground variant="home" />
       {/*  logo */}
-      <div className="text-center space-y-4 mb-24">
+      <div className="relative z-10 text-center space-y-4 mb-24">
         <img src="/assets/logo.png" 
         alt="Logo" 
         className="w-32 h-32 mx-auto object-cover rounded-3xl p-1 bg-linear-to-tr from-purple-600 via-fuchsia-400 to-violet-800 
@@ -53,7 +59,7 @@ import {useRouter} from 'next/navigation'
         <h1 className='text-5xl md:text-6xl font-black tracking-wider text-purple-400 drop-shadow-[0_0_25px_rgba(168,85,247,0.6)] animate-pulse'>SYNTAX CITADEL</h1>
         </div>
         {/*Bottom loading dashboard block */}
-        <div className='w-full max-w-md space-y-3'>
+        <div className='relative z-10 w-full max-w-md space-y-3'>
           <div className='flex justify-between text-xs text-purple-300 font-medium px-1'> 
             <span>{loadingText}</span>
             <span className='text-purple-400 font-bold'>{progress}%</span>
